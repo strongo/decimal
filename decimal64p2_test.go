@@ -1,7 +1,7 @@
 package decimal
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"math"
 	"testing"
 )
