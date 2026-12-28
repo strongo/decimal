@@ -359,3 +359,31 @@ func TestNewDecimal64p2_panicDecimalLessMinus99(t *testing.T) {
 	}()
 	NewDecimal64p2(-1, -100)
 }
+
+func TestConstructorsUse64BitCents(t *testing.T) {
+	for _, amount := range []int{21_474_836, 21_474_837, 30_000_000, -21_474_836, -21_474_837, -30_000_000} {
+		want := Decimal64p2(int64(amount) * 100)
+		if got := NewDecimal64p2FromInt(amount); got != want {
+			t.Errorf("integer constructor (%d) = %v, want %v", amount, got, want)
+		}
+	}
+	for _, tc := range []struct {
+		amount float64
+		want   Decimal64p2
+	}{
+		{21_474_836.47, 2_147_483_647},
+		{21_474_836.48, 2_147_483_648},
+		{-21_474_836.48, -2_147_483_648},
+		{-21_474_836.49, -2_147_483_649},
+		{30_000_000.25, 3_000_000_025},
+		{-30_000_000.25, -3_000_000_025},
+		{30_000_000.125, 3_000_000_013},
+		{-30_000_000.125, -3_000_000_013},
+		{0.125, 13},
+		{-0.125, -13},
+	} {
+		if got := NewDecimal64p2FromFloat64(tc.amount); got != tc.want {
+			t.Errorf("float constructor (%v) = %v, want %v", tc.amount, got, tc.want)
+		}
+	}
+}
