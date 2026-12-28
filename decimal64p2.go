@@ -18,7 +18,7 @@ const (
 
 // NewDecimal64p2FromInt creates Decimal64p2 from integer
 func NewDecimal64p2FromInt(intPart int) Decimal64p2 {
-	return Decimal64p2(intPart * pointPart2)
+	return Decimal64p2(int64(intPart) * pointPart2)
 }
 
 // NewDecimal64p2 creates Decimal64p2 from integer and decimal parts
@@ -156,8 +156,8 @@ func ParseDecimal64p2(s string) (d Decimal64p2, err error) {
 	return Decimal64p2(cents), nil
 }
 
-func round(num float64) int {
-	return int(num + math.Copysign(0.5, num))
+func round(num float64) int64 {
+	return int64(num + math.Copysign(0.5, num))
 }
 
 //func toFixed(num float64, precision int) float64 {
